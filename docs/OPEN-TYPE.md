@@ -148,8 +148,10 @@ GSUB scripts: DFLT, latn, hani(ZHS/JAN/KOR/ZHT/ZHH), kana(JAN/KOR), hang(KOR/JAN
 GPOS scripts: DFLT, latn, hani(ZHS/JAN/KOR/ZHT/ZHH), kana(JAN/KOR), hang(KOR/JAN)
 ```
 
-`fwid`/`hwid`/`pwid` 同时注册进 `DFLT`：HarfBuzz 把纯标点或纯西文切成
-Common / latn run，只挂在 `hani` 下的话这些 run 拿不到特性。
+`fwid`/`hwid`/`pwid` 同时注册进 `DFLT` **和 `latn`**：HarfBuzz 把纯标点切成
+Common run、纯西文切成 latn run，只挂在 `hani` 下的话这些 run 拿不到特性。
+注意这两者是独立的——`DFLT` 只覆盖 Common run，`ABC` 这样的 latn run 必须靠
+`latn` 自己那条；漏了 `latn` 时 `fwid ABC` 会静默不生效。
 
 ## 逐项实测（HarfBuzz `scripts/check_shaping.py`）
 
@@ -162,7 +164,10 @@ fwid ABC        4447 -> 6000  (uniFF21/FF22/FF23)
 hwid （）        4000 -> 2000  (uniFF08/uniFF09 -> 半角)
 jamo 한        -> uniD55C  (单个预合成音节)
 hangul 한국어    -> uniD55C uniAD6F uniC5B4
-locl 直         zh 18890 | ja 47891 | ko 47891
+locl 直         zh 18890 | ja 51880 | ko 51880        (JAN/KOR)
+locl 骨         zh 28030 | zh-Hant 60007              (ZHT)
+locl 直         zh-Hans 18890 | zh-HK 51881           (ZHH)
+kern あめ       4060 vs 4000 on, value 60
 vert 、。        h [1345,1346] -> v [41038,41039], y 4000
 IVS 葛+FE00     [25508] -> [40715]
 ```
@@ -175,7 +180,7 @@ IVS 葛+FE00     [25508] -> [40715]
 
 | 缺口 | 原因 | 影响 |
 |---|---|---|
-| cjk-only 无任何 `locl` | 那 17,990 个日韩繁港造型只在 full 里，加进来会让 33k 涨到 62k | cjk-only 里各地区汉字都是简体造型 |
+| cjk-only 无任何 `locl` | 那 17,990 个日韩繁港造型只在 full 里，加进来会让 33.7k 涨到 51.7k | cjk-only 里各地区汉字都是简体造型 |
 | cjk-only 无 U+FE01 竖排 IVS | VS2 的目标属于日韩造型集 | 竖排标点仍可由 `vert` 得到 |
 | 汉字对汉字的 kern 只有 188 对 | 源里就这么多，思源的字距主要靠 `palt`/`halt` 与统一宽度 | 标点微调有限 |
 | `ccmp` 未注入 | 源里是拉丁字母的合成（`E`–`u`），不是假名浊音 | 无影响：假名浊音是预组合码位 |
@@ -196,8 +201,14 @@ lookup 的输入）再加上 `locl` 的目标并集，每母版 19,719 个字形
 会让 `dst_cmap.get()` 永远拿到 `None`，于是 `hwid` 又被打回 4 条映射、`tjmo`
 报 95 个未映射——脚本不报错，只是静默失效。
 
+第二个坑更隐蔽：往 `hani` 里追加 `ZHT`/`ZHH` 记录时只做了 `append`，`LangSysRecord`
+的顺序变成 `ZHS, JAN, KOR, ZHT, ZHH`。规范要求按 tag 升序，HarfBuzz 又是二分查找，
+结果 `JAN` 与 `ZHH` 直接找不到——日文和港字造型静默退回简体，日志里全是 PASS。
+修法是追加后按 tag 排序，并在 `check_vf` 里断言 `ScriptList` 与每个 script 的
+`LangSysRecord` 都是升序。
+
 cjk-only 口径不收集 `locl` 目标（`with_locl=False`），因为那 17,990 个字形是
-日/韩/繁/港专用造型，会让 33k 的字体涨到 62k；代价是 cjk-only 里各地区汉字
+日/韩/繁/港专用造型，会让 33.7k 的字体涨到 51.7k；代价是 cjk-only 里各地区汉字
 都是简体造型。
 
 ## 复现

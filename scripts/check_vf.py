@@ -125,6 +125,22 @@ def main(path):
         if any(v != 2000 for v in vadv):
             fails.append("vertical advance is not one em")
 
+    # The spec requires ScriptList and every LangSysRecord array sorted by tag,
+    # and HarfBuzz binary searches them: an unsorted array silently makes a
+    # language system unreachable (ja and zh-HK both failed this way once).
+    _gsub = f["GSUB"].table
+    scripts = _gsub.ScriptList.ScriptRecord
+    script_tags = [sr.ScriptTag for sr in scripts]
+    if script_tags != sorted(script_tags):
+        fails.append("ScriptList not sorted: %s" % script_tags)
+    for sr in scripts:
+        lang_tags = [lr.LangSysTag for lr in sr.Script.LangSysRecord]
+        if lang_tags != sorted(lang_tags):
+            fails.append("%s LangSysRecord not sorted: %s"
+                         % (sr.ScriptTag, lang_tags))
+    print("ScriptList sorted, %d scripts, langsys sorted everywhere"
+          % len(scripts))
+
     # locl: Japanese/Korean forms must exist and be reachable by language system.
     # The cjk-only build carries no JAN/KOR alternates, so absence is expected there.
     table = f["GSUB"].table
@@ -134,8 +150,10 @@ def main(path):
             if any(table.FeatureList.FeatureRecord[i].FeatureTag == "locl"
                    for i in getattr(lr.LangSys, "FeatureIndex", [])):
                 locl_langs.add(lr.LangSysTag.strip())
-    for tag, lang in (("locl", "ja"), ("locl", "ko"), ("locl", "zh-Hant")):
-        want = {"ja": "JAN", "ko": "KOR", "zh-Hant": "ZHT"}[lang]
+    for tag, lang in (("locl", "ja"), ("locl", "ko"), ("locl", "zh-Hant"),
+                      ("locl", "zh-HK")):
+        want = {"ja": "JAN", "ko": "KOR", "zh-Hant": "ZHT",
+                "zh-HK": "ZHH"}[lang]
         if want not in locl_langs:
             print("%s (%s) registered: skipped (no %s locl in this build)"
                   % (tag, lang, want))

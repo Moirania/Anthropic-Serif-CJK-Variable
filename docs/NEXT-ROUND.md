@@ -1,122 +1,86 @@
-# 本轮记录：竖排 + `locl`(JAN/KOR) + IVS + Web 分片（已完成）
+# 本轮记录：繁中/港造型 + CJK `kern`（已完成）
 
-> 这一轮已经跑完并通过全部校验。下面是实际结果、几个踩过的坑，以及仍然开放的事项。
+> 这一轮加的是地区造型（`locl` ZHT/ZHH）与中文 `kern`。全部校验通过，中途抓到一个
+> 会让语言系统静默失效的排序 bug，写在第三节。
 
 ## 实际结果
 
 | 指标 | 上一版 full | 现在 full | 现在 cjk-only |
 |---|---|---|---|
-| 字形 / 码位 | 45,123 / 43,497 | **54,665 / 43,497** | 33,669 / 31,669 |
-| `gvar` | 24.7 MB | **31.5 MB（53%）** | 17.9 MB |
-| 轮廓 `glyf` | 23.7 MB | 29.8 MB | 16.4 MB |
-| TTF | 49.3 MB | **59.9 MB** | **33.6 MB** |
-| WOFF2 | 20.0 MB | **25.3 MB** | **17.0 MB** |
+| 字形 / 码位 | 54,665 / 43,497 | **63,334 / 43,497** | 33,669 / 31,669 |
+| `gvar` | 31.5 MB | **35.1 MB（50%）** | 17.9 MB |
+| 轮廓 `glyf` | 29.8 MB | 33.1 MB | 16.4 MB |
+| TTF | 59.9 MB | **69.9 MB** | **33.6 MB** |
+| WOFF2 | 25.3 MB | **30.5 MB** | **17.0 MB** |
+| 替身字形 | 11,109 | **19,719** | 无（`--no-locl`） |
+| GSUB / GPOS lookup | 66 / 16 | **68 / 22** | 50 / 22 |
 | 汉字 gvar 元组 | 2 | 2 | 2 |
 | 西文 gvar 元组 | 13 | 13 | 13 |
-| GSUB / GPOS lookup | 55 / 12 | **66 / 16** | **50 / 16** |
-| 竖排 | 无 | `vhea`/`vmtx` + `vert`/`vrt2` + `vpal`/`vhal` | 同 |
-| 日韩汉字造型 | 无 | `locl` JAN/KOR | 无（刻意） |
-| IVS | 无 | VS1 + VS2 | 仅 VS1 |
+| 竖排 | `vhea`/`vmtx` + `vert`/`vrt2` + `vpal`/`vhal` | 同 | 同 |
+| 地区造型 | `locl` JAN/KOR | 再加 **ZHT/ZHH** | 无（刻意） |
+| IVS | VS1 + VS2 | VS1 + VS2 | 仅 VS1 |
 
-校验：`check_vf` PASS、`check_shaping` PASS（两版）。实测：`vert 、。` 横排
-`[1345,1346]` → 竖排 `[41038,41039]`、垂直 advance 4000；`locl 直` 简体 `18890`
-/ 日韩 `47891`；`IVS 葛+FE00` `[25508] → [40715]`；`hwid （）` 4000 → 2000；
-`jamo 한` → 单个 `uniD55C`。
+校验：`check_vf` PASS、`check_shaping` PASS。实测：
 
-耗时（cjk / full 两路并行）：母版 10.4 / 20.8 分钟，`varLib.build` 8.7 / 19.9 分钟，
-后处理 + 校验约 5 分钟。两路合计约 **36 分钟**。
+- `locl 骨` 简体 `28030` → 繁中 `60007`（ZHT）
+- `locl 直` 简体 `18890` → 港字 `51881`、日韩 `51880`（ZHH / JAN·KOR）
+- `kern U+3047+U+30E1` 4060 vs 4000
 
-## 一、竖排
+耗时：母版 14 档约 45 分钟（单路，含稠密档 4 分钟/档），`varLib.build`（63,334 字形）
+**23.7 分钟**，注入 5.3 分钟，`check_vf` 1.9 分钟。
 
-缺一不可的两件事：
+## 一、繁中/港造型（`locl` ZHT/ZHH）
 
-1. **度量**：母版阶段把思源的 `vhea`/`vmtx` 搬进每个母版；西文源没有竖排数据，
-   按「1 em、从上对齐」合成（`tsb = em - yMax`）。成品 `vhea` ascent/descent =
-   1000/−1000，`uni4E2D` 的 `vmtx` = (2000, 84)。
-2. **`vert`/`vrt2` 的 GID 映射**：注入时按「源字形 → 码位 → 成品字形」重译。
+源文件里本来就有：思源宋体 SC 的 `GSUB` 已经带 `ZHT`（8,111）与 `ZHH`（7,530）两个
+语言系统的 `locl`，目标是 `glyphNNNNN` 形式的无名替身，与 JAN/KOR 的目标只重叠 720 个。
+所以不需要再下一份 TC face，也不需要给 `uni76F4` 改名——替身按字形名注入，
+SC 基础字形不受影响。
 
-第一版把 `vmtx` 建在「思源自己的字形集」上而不是「母版实际字形集」上，结果
-`vmtx uni4E2D` 是 `None`——表在、数据对不上，等于白做。改成按母版实际字形集写入后
-才通。源里 44 个竖排字形（`uni02EA`、`uni02EB`、`uni3113` 等）早先没有码位会被
-整条剪掉，现在它们进替身字形集合，`vert` 完整可解析。
+代价就是体积：替身集合从 11,109 涨到 19,719（+8,610 个轮廓），full 从 59.9 MB 到 69.9 MB。
+这是「每个地区造型都留一份轮廓」的必然账单。
 
-## 二、`locl` 的 JAN/KOR
+## 二、CJK `kern`
 
-按 `(script, LangSys)` 取，不能按标签抓：日、韩、中的 `locl` 是同一标签下的不同子集，
-而且**不能**进 script 的默认语言系统，否则日文造型会套到所有汉字上。
+之前按「未列类 = 全部汉字」展开出来的 22,877 对是假数。真实结构：
 
-日文与韩文的替代字形各约 8,750 个，**重叠 8,185 个**，并集 9,273 个。`ZHT`/`ZHH`
-（繁中、港字）按约定不做，省掉另外约 8,700 个字形。cjk-only 口径不收集这 9,273 个
-（`with_locl=False`），并且注入时加 `--no-locl`——否则会留下一个「只有几条映射、
-其余被剪掉」的半残特性，比没有更糟。
+- 一个 format 1 的显式对 lookup：**881 条 PairPos**，其中 188 条是汉字对汉字
+- 两个 class 矩阵：110×141 与 46×141，覆盖「拉丁字排在中文行里」的间距
 
-## 三、IVS（`cmap` format 14）
+三个子表如果直接摊平成一个 lookup，`instancer` 会抛 `InconsistentGlyphOrder`。
+做法是拆成三个单子表 lookup、各自按目标 GID 重排 PairSet，注入后体积只涨约 0.1 MB。
 
-`add_ivs()` 走「源字形名 → 临时码位 → 成品字形名」重译 `uvsDict`，只保留两端都存在的
-序列。full 的 VS1 有 `U+90CE → uniF92C` 与 14 条「用默认字形」的序列，VS2 的 8 个
-竖排形态各自指向独立字形；cjk-only 只剩 VS1，因为 VS2 的目标属于日韩造型集。
-源里 `U+793C`/`U+8612` 的兼容汉字目标（`uniFA18`/`uniFA20`）不在我们的码位表里，
-按规则丢弃。
+## 三、LangSysRecord 排序：一个静默失效的坑
 
-## 四、那 5 个「不随字重变化」的汉字：根因不是 sparse
+`ensure_script()` 往 `hani` 里追加 `ZHT`、`ZHH` 记录时只是 `append`，最终顺序是
+`ZHS, JAN, KOR, ZHT, ZHH`。OpenType 规范要求 `LangSysRecord` 按 tag 升序排列，
+HarfBuzz 是**二分查找**：
 
-上一轮记的是 `optimize=True` 让各档丢点不同。真正的原因更隐蔽：
+- 找到的：`KOR`、`ZHT`（恰好落在二分路径上）
+- 找不到的：`JAN`、`ZHH`——日文和港字造型完全失效，而且**不报错**
 
-`add_cjk_glyphs` 原来用 pen 重绘思源字形（`DecomposingRecordingPen → TransformPen →
-TTGlyphPen`）。`TTGlyphPen` 在**闭合轮廓**上会丢掉与起点坐标完全相同的收尾点；某些档
-1000 → 2000 取整后正好首尾重合，于是该档比别的档少 1 个点（220 vs 219），`varLib`
-判 `incompatible masters` 把整个字形 skip 掉。
+表现是 `check_shaping` 里 `locl 直 zh/ja/ko` 的 `ja` 与简体同形、`zh-HK` 与简体同形，
+而 `ko`、`zh-Hant` 正常。用「把 JAN 记录移到数组最前」的实验可以直接证实是位置问题。
 
-改成直接搬坐标（`glyf.getCoordinates()` 缩放 + `toInt()` 组装简单字形）后，9 个抽查
-码位在 300/400/900 三档的点数、轮廓数完全一致。现在 `uni4BD7` / `uni7E51` / `uni81F5`
-/ `uni8E9A` 都随字重变化（`varies=True`，点数 220/257/147/261 各档相同）。
-`optimize=False` 仍然保留，作为挡住「另一条丢点路径」的稳定措施。
+修法：`ensure_script()` 追加后按 tag 排序 `LangSysRecord`，`inject()` 收尾时排序
+`ScriptList`。`check_vf` 里加了一条断言，要求 `ScriptList` 与每个 script 的
+`LangSysRecord` 都必须是升序——这类错误以后再出现会直接 FAIL，不会静默。
 
-同一处还有个坑：新建字形把 `program` 设成 `None` 会在母版保存时炸在
-`compileCoordinates`，必须是空的 `ttProgram.Program()`。
+## 四、Web 分片
 
-## 五、Web 分片（`unicode-range`）
+四块照旧：latin 563 码位、cjk-common 4,727、hangul 11,623、cjk-ext 26,584，
+并集仍是 43,497 个码位（没有随字形数增长，新增的全是替身，不给码位）。
 
-`scripts/build_web_subsets.py --font fonts/full/ClaudeSerif-VF.ttf --outdir fonts/web`：
+## 五、体积账
 
-| 分片 | 码位 | WOFF2 |
-|---|---|---|
-| `latin` | 563 | 0.21 MB |
-| `cjk-common`（GB2312 一级 3,755 字 + 假名 + 标点） | 4,727 | 3.15 MB |
-| `hangul` | 11,623 | 3.45 MB |
-| `cjk-ext`（其余全部） | 26,584 | 18.56 MB |
++10 MB 全部来自地区造型轮廓：`glyf` +3.3 MB、`gvar` +3.6 MB，其余是 `hmtx`/`vmtx`/
+`post` 等随字形数增长的索引表，以及另外 3,000 条 kern 相关记录。cjk-only 不受影响
+（`--no-locl`，33.6 MB 不变）。
 
-四块 `unicode-range` 的并集正好 43,497 个码位，与整包一致（`build/check_web.py` 验证）；
-每块都保留 `wght`/`opsz` 双轴与 `gvar`/`HVAR`/`vhea`/`vmtx`。中文页面首屏拉 西文 +
-常用两块 ≈ **3.4 MB**，纯西文页面 0.21 MB。
+## 六、仍然开放
 
-`fonts.css` 里四段 `@font-face` 直接可用。注意 GB2312 一级不能按字节区间
-`U+B0A1–D7F9` 取，那会把整个韩文音节块（`U+AC00–D7A3`）吞进「常用」分片。
-
-## 六、体积账：为什么涨了 10.6 MB
-
-| 增量 | full |
-|---|---|
-| 日韩造型 9,273 个字形 + 竖排/IVS 替身字形（共 11,109） | +9.2 MB |
-| 竖排度量 `vhea`/`vmtx` | +0.2 MB |
-| 4 个汉字恢复随字重变化（原本 delta = 0） | 忽略 |
-| `vert`/`vpal`/`locl`/IVS 的 GSUB/GPOS | +0.1 MB |
-
-也就是说涨幅基本等于「多带 9,273 个日韩汉字轮廓」的价钱；`gvar` 的 +6.8 MB 主要来自
-这些字形各自 2 个元组的增量（它们和汉字一样走 sparse，只有 300/400/900 三档）。
-
-## 七、杂项订正
-
-- `GDEF` 的 `ItemVariationStore` **不是**死重量：`add_open_type` 打印
-  `1585 variation indices still in use, kept`，`palt`/`halt` 的增量在引用它。
-  上一轮「顺手清掉」的判断是错的。
-- `hwid`/`pwid`/`tjmo` 的替身字形集合从 1,508 涨到 11,109（多了 `locl` 并集与
-  `vert` 目标），母版字形数 45,123 → 54,665（+21%）。
-
-## 仍然开放
-
-- **没有在 Word / InDesign / Pages 实测**，没出印刷样张，没测 macOS 家族名冲突。
-- **繁中 / 港字造型**（`ZHT`/`ZHH`）不做。
-- **CJK `kern`** 仍缺（`instancer` 摊平 PairPos 会抛 `InconsistentGlyphOrder`），
-  标点靠 `palt`/`halt`。
-- **没有 hinting**、**没有斜体**（两个源都没有）。
+- **跨软件实测**：所有验证都在 HarfBuzz + fontTools 层。InDesign 的标点挤压默认关闭、
+  Word/Figma/Safari 对 VF 的处理各有差异，这一项没做。
+- **hinting**：两个源都没有指令，VF 上给中间字重加指令也不成立，决定不做。
+- **斜体**：罗马/斜体的西文轮廓点结构不同，插不进同一条轴，做成兄弟文件等于再跑
+  一遍 14 档母版 + varLib，放弃。
+- 希腊/西里尔/拉丁扩展 C/D/E/阿拉伯等仍缺失，回退系统字体。

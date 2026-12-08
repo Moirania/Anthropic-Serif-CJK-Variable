@@ -39,6 +39,11 @@ PLAN = {
         "kana": ["fwid", "hwid", "pwid", "vert", "vrt2", "hist", "ruby"],
         "hang": ["ljmo", "vjmo", "tjmo", "fwid", "hwid", "pwid",
                  "vert", "vrt2", "hist", "ruby"],
+        # Width features are also reachable from plain Latin runs ("ABC" ->
+        # fullwidth); the source registers them under latn too, so leaving latn
+        # out makes fwid silently a no-op once the ScriptList is correctly
+        # sorted.
+        "latn": ["fwid", "hwid", "pwid"],
     },
     "GPOS": {
         # palt/halt/vpal/vhal give the visible punctuation spacing. kern comes
@@ -518,6 +523,9 @@ def ensure_script(table, script_tag, langsys_tag, feature_indices,
     lang_rec.LangSysTag = langsys_tag.ljust(4)
     lang_rec.LangSys = _new_langsys(feature_indices)
     script.LangSysRecord.append(lang_rec)
+    # OpenType requires LangSysRecords sorted by tag and HarfBuzz binary
+    # searches them: an unsorted array makes JAN/ZHH silently unroutable.
+    script.LangSysRecord.sort(key=lambda r: r.LangSysTag)
     script.LangSysCount = len(script.LangSysRecord)
     return script
 
@@ -705,6 +713,9 @@ def inject(dst, src, tag, scripts, verbose=True, skip_locl=False):
         # itemises as Common (pure punctuation) or Latin.
         ensure_script(dst_table, "DFLT", None, sorted(set(all_features)))
 
+    # Same rule as the language systems above: ScriptList must be sorted.
+    dst_table.ScriptList.ScriptRecord.sort(key=lambda r: r.ScriptTag)
+    dst_table.ScriptList.ScriptCount = len(dst_table.ScriptList.ScriptRecord)
     dst_table.LookupList.LookupCount = len(dst_table.LookupList.Lookup)
 
 

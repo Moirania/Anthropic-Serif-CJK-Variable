@@ -35,8 +35,8 @@ Anthropic 的 300/400 中点插值出来的（见 `docs/NEXT-ROUND.md` 的映射
 **IUP 容差 2.0**：`varLib.build()` 内部把 gvar 的点位增量按容差优化（默认 0.5），
 但 `build()` 没有暴露这个参数，`scripts/build_vf.py --iup-tolerance` 通过替换模块级
 `_add_gvar` 注入，`build_all.py` 默认传 2.0。全字形扫描（45,123 字形的上一版）
-最差偏差 4.05 单位 = 0.203% em，`gvar` −23%。当前 full 的 `gvar` 31.5 MB（占 53%）、
-TTF 59.9 MB；cjk-only 的 `gvar` 17.9 MB、TTF 33.6 MB。
+最差偏差 4.05 单位 = 0.203% em，`gvar` −23%。当前 full 的 `gvar` 35.1 MB（占 50%）、
+TTF 69.9 MB；cjk-only 的 `gvar` 17.9 MB、TTF 33.6 MB。
 
 ## 每个母版怎么造
 
