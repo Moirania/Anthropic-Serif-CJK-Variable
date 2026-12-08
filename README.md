@@ -21,6 +21,17 @@
 | WOFF2 | 17.0 MB | 25.3 MB |
 | GSUB / GPOS lookup | 50 / 16 | 66 / 16 |
 
+## 下载
+
+字体二进制不进仓库（单个 30–60 MB，且含专有西文轮廓），在
+[Releases](https://github.com/kelsuita/claude-serif/releases) 里下载：
+
+- `ClaudeSerif-VF.ttf` / `.woff2` — full 版
+- `ClaudeSerifCJK-VF.ttf` / `.woff2` — cjk-only 版
+- `claude-serif-web.zip` — 四块 `unicode-range` 分片 + `fonts.css`
+
+仓库里只有流水线（`scripts/`）与文档（`docs/`），照着「从源码构建」可以自己出一份。
+
 - 单位：2000 UPM，中文全宽 1 em
 - 默认实例是 **400**，不是 Latin 源的 300，也不是 CJK 源的 200，所以不写 `font-weight` 的页面也是正文字重
 - 一半体积在 `gvar`（变体增量，full 31.5 MB），轮廓本身约 30 MB
