@@ -1,0 +1,6 @@
+sources/
+build/
+fonts/
+__pycache__/
+*.log
+*.pyc

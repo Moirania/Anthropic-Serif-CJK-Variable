@@ -1,0 +1,467 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Claude Serif — 字重预览</title>
+<style>
+  @font-face {
+    font-family: "Claude Serif";
+    src: url("../fonts/full/ClaudeSerif-VF.woff2") format("woff2-variations");
+    font-weight: 300 900;
+    font-style: normal;
+    font-display: block;
+  }
+
+  :root {
+    --ink: #1c1a17;
+    --ink-soft: #6b645c;
+    --ink-faint: #a49a8e;
+    --paper: #f7f4ee;
+    --rule: #dcd4c8;
+    --accent: #a8481f;
+    --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { background: var(--paper); }
+
+  body {
+    margin: 0;
+    padding: 56px 64px 120px;
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .serif {
+    font-family: "Claude Serif", Georgia, serif;
+    font-optical-sizing: none;      /* 隔离字重变量，避免 opsz 混进来 */
+    font-synthesis: none;           /* 禁止合成假粗体 */
+  }
+
+  header { max-width: 1180px; margin: 0 auto 56px; }
+
+  h1 {
+    font-family: "Claude Serif", Georgia, serif;
+    font-weight: 400;
+    font-size: 52px;
+    line-height: 1.1;
+    margin: 0 0 14px;
+    letter-spacing: -0.01em;
+  }
+
+  .lede {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    max-width: 62ch;
+    margin: 0;
+  }
+
+  .lede code {
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: 12.5px;
+    background: #eae4d9;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  section { max-width: 1180px; margin: 0 auto 72px; }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+    margin-bottom: 30px;
+  }
+
+  .sec-no {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .sec-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .sec-note {
+    font-size: 12.5px;
+    color: var(--ink-faint);
+    margin-left: auto;
+  }
+
+  /* ---------- 1. 同一句话，六种字重 ---------- */
+
+  .ladder { display: flex; flex-direction: column; }
+
+  .rung {
+    display: grid;
+    grid-template-columns: 132px 1fr;
+    gap: 32px;
+    align-items: baseline;
+    padding: 22px 0;
+    border-bottom: 1px solid rgba(220, 212, 200, 0.55);
+  }
+
+  .rung:last-child { border-bottom: 0; }
+
+  .rung-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-top: 6px;
+  }
+
+  .rung-w {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+
+  .rung-name {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .rung-text {
+    font-size: 28px;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .rung-text .en {
+    font-size: 25px;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- 2. 单字对照 ---------- */
+
+  .charset { display: flex; flex-direction: column; gap: 4px; }
+
+  .char-row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+  }
+
+  .char-cell {
+    text-align: center;
+    padding: 10px 0 18px;
+    border-bottom: 1px solid rgba(220, 212, 200, 0.55);
+  }
+
+  .char-glyph {
+    display: block;
+    font-size: 92px;
+    line-height: 1.15;
+  }
+
+  .char-tag {
+    display: block;
+    margin-top: 6px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 11px;
+    color: var(--ink-faint);
+  }
+
+  /* ---------- 3. 段落 ---------- */
+
+  .paras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+
+  .para-col h3 {
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-weight: 600;
+    margin: 0 0 12px;
+  }
+
+  .para-col p {
+    font-size: 16.5px;
+    line-height: 1.95;
+    margin: 0 0 14px;
+  }
+
+  .para-col p.en { font-size: 15px; line-height: 1.85; }
+
+  /* ---------- 4. opsz ---------- */
+
+  .opsz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; }
+
+  .opsz-cell p { margin: 0; }
+
+  .opsz-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 10px !important;
+  }
+
+  .opsz-big {
+    font-size: 76px;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .opsz-cjk {
+    font-size: 76px;
+    line-height: 1.3;
+    margin-top: 18px !important;
+  }
+
+  /* ---------- 5. 日文 / 韩文 / 标点 ---------- */
+
+  .poly-label {
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 22px 0 6px;
+  }
+
+  .poly-line {
+    margin: 0;
+    font-family: "Claude Serif", Georgia, serif;
+    font-size: 32px;
+    line-height: 1.5;
+  }
+
+  .poly-line code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+
+  /* ---------- 6. 规格 ---------- */
+
+  table.spec {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  table.spec th, table.spec td {
+    text-align: left;
+    padding: 11px 12px;
+    border-bottom: 1px solid rgba(220, 212, 200, 0.6);
+  }
+
+  table.spec th {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-weight: 600;
+  }
+
+  table.spec td:first-child {
+    font-family: ui-monospace, Consolas, monospace;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .foot {
+    max-width: 1180px;
+    margin: 0 auto;
+    font-size: 12.5px;
+    color: var(--ink-faint);
+    line-height: 1.8;
+    border-top: 1px solid var(--rule);
+    padding-top: 18px;
+  }
+
+  .loading {
+    position: fixed; inset: 0;
+    display: grid; place-items: center;
+    background: var(--paper);
+    font-size: 13px; color: var(--ink-soft);
+    letter-spacing: 0.08em;
+    transition: opacity .3s;
+  }
+  .loading.gone { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<div class="loading" id="loading">正在载入 25.3 MB 可变字体…</div>
+
+<header>
+  <h1>字重预览</h1>
+  <p class="lede">
+    Claude Serif · <code>wght 300–900</code> 连续可变 · 未指定
+    <code>font-weight</code> 时为 400 Regular。下面是 7 个命名实例，每个字重都是字体文件里的真实轮廓，
+    浏览器没有做任何合成加粗（<code>font-synthesis: none</code>）。
+  </p>
+</header>
+
+<section>
+  <div class="sec-head">
+    <span class="sec-no">01</span>
+    <h2 class="sec-title">同一句话，六种字重</h2>
+    <span class="sec-note">中文与西文同步变化</span>
+  </div>
+
+  <div class="ladder serif" id="ladder"></div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="sec-no">02</span>
+    <h2 class="sec-title">单字对照</h2>
+    <span class="sec-note">看笔画对比度与字怀</span>
+  </div>
+
+  <div class="charset serif" id="charset"></div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="sec-no">03</span>
+    <h2 class="sec-title">正文尺寸下的可读性</h2>
+    <span class="sec-note">16.5px / 行高 1.95</span>
+  </div>
+
+  <div class="paras" id="paras"></div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="sec-no">04</span>
+    <h2 class="sec-title">光学尺寸 opsz</h2>
+    <span class="sec-note">只作用于西文</span>
+  </div>
+
+  <div class="opsz-grid">
+    <div class="opsz-cell serif">
+      <p class="opsz-label">opsz 16 · Text</p>
+      <p class="opsz-big" style="font-variation-settings: 'opsz' 16;">Handgloves</p>
+      <p class="opsz-cjk" style="font-variation-settings: 'opsz' 16;">汉字不变</p>
+    </div>
+    <div class="opsz-cell serif">
+      <p class="opsz-label">opsz 48 · Display</p>
+      <p class="opsz-big" style="font-variation-settings: 'opsz' 48;">Handgloves</p>
+      <p class="opsz-cjk" style="font-variation-settings: 'opsz' 48;">汉字不变</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="sec-no">05</span>
+    <h2 class="sec-title">日文、韩文与标点</h2>
+    <span class="sec-note">只有 full 版有；palt 让标点不再顶满全角</span>
+  </div>
+
+  <p class="poly-label">平假名 / 片假名</p>
+  <p class="poly-line">あいうえお　かきくけこ　アイウエオ　ガギグゲゴ</p>
+
+  <p class="poly-label">韩文 · 预合成音节</p>
+  <p class="poly-line">한글은 소리의 글자입니다　大韓民國</p>
+
+  <p class="poly-label">标点 · 默认（全角）</p>
+  <p class="poly-line">『就这样。』「明白了」</p>
+
+  <p class="poly-label">标点 · <code>font-feature-settings: "palt" 1</code></p>
+  <p class="poly-line" style="font-feature-settings: 'palt' 1;">『就这样。』「明白了」</p>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="sec-no">06</span>
+    <h2 class="sec-title">规格</h2>
+  </div>
+
+  <table class="spec">
+    <tr><th>轴</th><th>范围</th><th>默认</th><th>命名实例</th></tr>
+    <tr><td>wght</td><td>300 – 900</td><td>400</td>
+        <td>Light 300 · Regular 400 · Medium 500 · SemiBold 600 · Bold 700 · ExtraBold 800 · Black 900</td></tr>
+    <tr><td>opsz</td><td>16 – 48</td><td>16</td><td>Text 16–31 · Display 32–48</td></tr>
+    <tr><th>项目</th><th>数值</th><th></th><th>备注</th></tr>
+    <tr><td>glyphs</td><td>45,123</td><td></td><td>43,497 个码位；cjk-only 版为 33,295 / 31,669</td></tr>
+    <tr><td>UPM</td><td>2000</td><td></td><td>中文与假名全宽 1 em</td></tr>
+    <tr><td>typo</td><td>1985 / −515</td><td></td><td>1.25 em，已置 USE_TYPO_METRICS</td></tr>
+    <tr><td>win</td><td>2200 / 700</td><td></td><td>1.45 em，给不读 typo 度量的老应用</td></tr>
+  </table>
+</section>
+
+<p class="foot">
+  西文轮廓来自 Anthropic Serif Web Text（专有），中文、假名、韩文来自 Noto Serif CJK SC（OFL 1.1）。
+  已合并 palt / halt / fwid / hwid / pwid、竖排（vert / vrt2 / vhea / vmtx）、
+  日韩繁港汉字造型（locl）、IVS 与 CJK kern，韩文 jamo 可合成，
+  见 <code>docs/OPEN-TYPE.md</code>。
+</p>
+
+<script>
+const WEIGHTS = [
+  [300, "Light"],
+  [400, "Regular"],
+  [500, "Medium"],
+  [600, "SemiBold"],
+  [700, "Bold"],
+  [800, "ExtraBold"],
+  [900, "Black"],
+];
+
+const SENTENCE = "排版是关于克制的技艺，字形承担阅读的节奏。";
+const ENGLISH  = "The quick brown fox jumps over the lazy dog.";
+
+const ladder = document.getElementById("ladder");
+for (const [w, name] of WEIGHTS) {
+  const row = document.createElement("div");
+  row.className = "rung";
+  row.innerHTML = `
+    <div class="rung-meta">
+      <span class="rung-w">${w}</span>
+      <span class="rung-name">${name}</span>
+    </div>
+    <p class="rung-text" style="font-weight:${w}">
+      ${SENTENCE}<br>
+      <span class="en">${ENGLISH}</span>
+    </p>`;
+  ladder.appendChild(row);
+}
+
+const charset = document.getElementById("charset");
+for (const glyph of ["永", "中", "国", "A", "a", "g"]) {
+  const row = document.createElement("div");
+  row.className = "char-row";
+  for (const [w] of WEIGHTS) {
+    const cell = document.createElement("div");
+    cell.className = "char-cell";
+    cell.innerHTML = `<span class="char-glyph" style="font-weight:${w}">${glyph}</span>
+                      <span class="char-tag">${w}</span>`;
+    row.appendChild(cell);
+  }
+  charset.appendChild(row);
+}
+
+const ZH_PARA = "中文排版里，字重的差异比西文更容易被察觉——宋体的横竖对比较弱，加粗往往先让横画变粗，字面随之收紧。";
+const EN_PARA = "In running text the difference between weights is subtler than the numbers suggest. A page set at 400 reads calmly; the same page at 500 gathers a little more presence without turning heavy.";
+
+const paras = document.getElementById("paras");
+for (const [w, name] of [[300, "Light 300"], [400, "Regular 400"], [700, "Bold 700"]]) {
+  const col = document.createElement("div");
+  col.className = "para-col serif";
+  col.innerHTML = `
+    <h3>${name}</h3>
+    <p style="font-weight:${w}">${ZH_PARA}</p>
+    <p class="en" style="font-weight:${w}">${EN_PARA}</p>`;
+  paras.appendChild(col);
+}
+
+document.fonts.ready.then(() => {
+  document.getElementById("loading").classList.add("gone");
+});
+</script>
+</body>
+</html>

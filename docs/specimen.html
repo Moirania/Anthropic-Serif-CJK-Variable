@@ -1,0 +1,145 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Claude Serif — 样张</title>
+<style>
+  @font-face {
+    font-family: "Claude Serif";
+    src: url("../fonts/full/ClaudeSerif-VF.woff2") format("woff2-variations");
+    font-weight: 300 900;
+    font-style: normal;
+    font-display: swap;
+  }
+  :root {
+    --bg: #f7f5f2; --fg: #1f1e1c; --muted: #6b6862; --line: #ddd8d1; --accent: #b0512a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16151a; --fg: #e8e4dd; --muted: #9a958c; --line: #2f2d33; --accent: #e08050; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 48px 32px 80px;
+    background: var(--bg); color: var(--fg);
+    font-family: "Claude Serif", Georgia, serif;
+    font-weight: 400;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 880px; margin: 0 auto; }
+  h1 { font-size: 34px; font-weight: 500; margin: 0 0 6px; letter-spacing: .01em; }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 36px; }
+  .panel {
+    position: sticky; top: 0; z-index: 5;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 0 14px; margin-bottom: 32px;
+    display: grid; gap: 10px;
+  }
+  .ctl { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); }
+  .ctl label { min-width: 92px; font-family: ui-monospace, monospace; }
+  .ctl input[type=range] { flex: 1; accent-color: var(--accent); }
+  .ctl output { min-width: 56px; text-align: right; font-family: ui-monospace, monospace; color: var(--fg); }
+  h2 {
+    font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted); margin: 48px 0 14px; padding-bottom: 6px; border-bottom: 1px solid var(--line);
+    font-family: ui-monospace, monospace;
+  }
+  .sample { font-size: var(--size, 22px); margin: 0 0 18px; }
+  .zh { font-size: 26px; line-height: 1.85; margin: 0 0 16px; }
+  .ladder div { margin: 0 0 10px; font-size: 26px; }
+  .ladder span { display: inline-block; width: 62px; font-size: 11px; color: var(--muted);
+                 font-family: ui-monospace, monospace; vertical-align: middle; }
+  .punct { font-size: 22px; line-height: 2; }
+  .punct code { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); }
+  .rare { font-size: 40px; }
+  .note { color: var(--muted); font-size: 13px; line-height: 1.6; }
+  table { border-collapse: collapse; font-size: 13px; width: 100%; }
+  td, th { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+  th { font-weight: 500; color: var(--muted); font-family: ui-monospace, monospace; font-size: 11px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Claude Serif</h1>
+  <div class="sub">单文件可变字体 · wght 300–900 · opsz 16–48 · 拉丁来自 Anthropic Serif Web Text，汉字来自 Noto Serif CJK SC</div>
+
+  <div class="panel">
+    <div class="ctl"><label>wght</label><input id="w" type="range" min="300" max="900" step="1" value="400"><output id="wv">400</output></div>
+    <div class="ctl"><label>opsz</label><input id="o" type="range" min="16" max="48" step="1" value="16"><output id="ov">16</output></div>
+    <div class="ctl"><label>size</label><input id="s" type="range" min="14" max="64" step="1" value="22"><output id="sv">22</output></div>
+  </div>
+
+  <h2>混合排版</h2>
+  <p class="zh" style="font-variation-settings:'wght' var(--wght,400),'opsz' var(--opsz,16);">
+    排版是一门关于克制的技艺。Anthropic Serif 把阅读的节奏交给字形本身：x-height 不高不低，
+    字怀开阔，正文在 16px 下依然稳定；而思源宋体的汉字则提供了足够的重量与笔锋对比，
+    让“中日韩混排、夹杂 acronym 与 2023 年的数字”这件事看起来不像两种字体拼接。
+  </p>
+  <p class="sample" style="font-variation-settings:'wght' var(--wght,400),'opsz' var(--opsz,16);">
+    The quick brown fox jumps over the lazy dog. 0123456789 — “引号” ‘单引号’ 《书名号》 …… ！？
+  </p>
+
+  <h2>字重阶梯</h2>
+  <div class="ladder">
+    <div style="font-variation-settings:'wght' 300">森鸥外与夏目漱石 <span>300</span></div>
+    <div style="font-variation-settings:'wght' 400">森鸥外与夏目漱石 <span>400</span></div>
+    <div style="font-variation-settings:'wght' 500">森鸥外与夏目漱石 <span>500</span></div>
+    <div style="font-variation-settings:'wght' 600">森鸥外与夏目漱石 <span>600</span></div>
+    <div style="font-variation-settings:'wght' 700">森鸥外与夏目漱石 <span>700</span></div>
+    <div style="font-variation-settings:'wght' 800">森鸥外与夏目漱石 <span>800</span></div>
+    <div style="font-variation-settings:'wght' 900">森鸥外与夏目漱石 <span>900</span></div>
+  </div>
+
+  <h2>光学尺寸（只作用于西文）</h2>
+  <p class="sample" style="font-variation-settings:'wght' 400,'opsz' 16; font-size: 16px;">opsz 16 — Handgloves 2024 · 正文光学尺寸</p>
+  <p class="sample" style="font-variation-settings:'wght' 400,'opsz' 48; font-size: 48px;">opsz 48 — Handgloves</p>
+  <p class="note">中文没有光学尺寸母版，所以滑到 opsz 48 时只有西文变紧、变大字面的对比；这是源的限制。</p>
+
+  <h2>标点</h2>
+  <p class="punct">「他说：『就这样。』」——然后走了。<br>
+  引号、破折号、省略号、括号（全角）与半角标点并列：A, B; C: D.</p>
+  <p class="note">已合并思源的 <code>palt</code> / <code>halt</code>：<code>palt</code> 下「『中』」从 6000 收到 5000，
+  <code>halt</code> 把标点收成半角。</p>
+
+  <h2>竖排</h2>
+  <p class="sample" style="writing-mode: vertical-rl; text-orientation: mixed; height: 240px;">他说：「这样。」——然后走了。句读会转到字框的右上角。</p>
+  <p class="note">竖排度量来自思源（<code>vhea</code>/<code>vmtx</code>），<code>vert</code>/<code>vrt2</code>
+  把标点换成竖排形态；西文没有竖排数据，按 1 em 从上对齐合成。</p>
+
+  <h2>语言与异体字</h2>
+  <p class="sample" lang="zh-Hans" style="font-size: 30px;">简体：直 骨 次 者 葛</p>
+  <p class="sample" lang="ja" style="font-size: 30px;">日文：直 骨 次 者 葛</p>
+  <p class="sample" lang="ko" style="font-size: 30px;">韩文：直 骨 次 者 葛</p>
+  <p class="sample" lang="zh-Hant" style="font-size: 30px;">繁中：骨 次 葛 領 黑</p>
+  <p class="sample" lang="zh-HK" style="font-size: 30px;">港字：直 骨 葛</p>
+  <p class="sample" style="font-size: 30px;">异体字：葛 与 葛&#xFE00;（U+845B + U+FE00）</p>
+  <p class="note"><code>locl</code> 按语言系统取当地汉字造型（<code>lang="ja"</code>、<code>lang="zh-Hant"</code>、
+  <code>lang="zh-HK"</code> 各不相同）；IVS 用 <code>cmap</code> format 14 指向独立字形。</p>
+
+  <h2>扩展区与补字</h2>
+  <p class="rare">𪀋 U+2A00B</p>
+  <p class="note">这个字来自花園明朝 B 的单轮廓补字，不随字重变化——在 700 下会偏细。</p>
+
+  <h2>规格</h2>
+  <table>
+    <tr><th>轴</th><th>范围</th><th>默认</th><th>作用</th></tr>
+    <tr><td>wght</td><td>300 – 900</td><td>400</td><td>中英同步</td></tr>
+    <tr><td>opsz</td><td>16 – 48</td><td>16</td><td>仅西文</td></tr>
+    <tr><td>字体特性</td><td colspan="3"><code>palt</code>/<code>halt</code>/<code>vpal</code>/<code>vhal</code>、<code>vert</code>/<code>vrt2</code>、<code>locl</code>(JAN/KOR/ZHT/ZHH)、IVS、<code>kern</code></td></tr>
+  </table>
+</main>
+<script>
+  const root = document.documentElement;
+  const bind = (id, out, cssvar, unit = "") => {
+    const el = document.getElementById(id), o = document.getElementById(out);
+    const apply = () => { o.textContent = el.value; root.style.setProperty(cssvar, el.value + unit); };
+    el.addEventListener("input", apply); apply();
+  };
+  bind("w", "wv", "--wght");
+  bind("o", "ov", "--opsz");
+  bind("s", "sv", "--size", "px");
+</script>
+</body>
+</html>
