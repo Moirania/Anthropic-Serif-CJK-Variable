@@ -4,7 +4,7 @@
 
 ![光学尺寸](https://img.shields.io/badge/opsz-16--48%20%E4%BB%85%E8%A5%BF%E6%96%87-8A7B5C?style=flat-square)  ![单位](https://img.shields.io/badge/UPM-2000-6E6A61?style=flat-square)  ![字形](https://img.shields.io/badge/%E5%AD%97%E5%BD%A2-63%2C334%20full-6E8B74?style=flat-square)  ![字族](https://img.shields.io/badge/%E5%AD%97%E6%97%8F-%E4%B8%A4%E4%BD%8D-8A7B5C?style=flat-square)  ![附件](https://img.shields.io/badge/Release%20%E9%99%84%E4%BB%B6-6%20%E4%BB%B6-B24A3E?style=flat-square)
 
-![校验](https://img.shields.io/badge/%E6%A0%A1%E9%AA%8C-SHA256%20%E9%80%90%E9%A1%B9%E4%B8%80%E8%87%B4-6E8B74?style=flat-square)  ![星星](https://img.shields.io/github/stars/Moirania/claude-serif?style=flat-square&label=%E6%98%9F%E6%98%9F)  ![分叉](https://img.shields.io/github/forks/Moirania/claude-serif?style=flat-square&label=%E5%88%86%E5%8F%89)  ![落笔](https://img.shields.io/github/last-commit/Moirania/claude-serif?style=flat-square&label=%E8%90%BD%E7%AC%94)  ![同步](https://img.shields.io/github/actions/workflow/status/Moirania/claude-serif/sync-release-assets.yml?style=flat-square&label=%E5%90%8C%E6%AD%A5&branch=main)
+![校验](https://img.shields.io/badge/%E6%A0%A1%E9%AA%8C-SHA256%20%E9%80%90%E9%A1%B9%E4%B8%80%E8%87%B4-6E8B74?style=flat-square)  ![星星](https://img.shields.io/github/stars/Moirania/Anthropic-Serif-CJK-Variable?style=flat-square&label=%E6%98%9F%E6%98%9F)  ![分叉](https://img.shields.io/github/forks/Moirania/Anthropic-Serif-CJK-Variable?style=flat-square&label=%E5%88%86%E5%8F%89)  ![落笔](https://img.shields.io/github/last-commit/Moirania/Anthropic-Serif-CJK-Variable?style=flat-square&label=%E8%90%BD%E7%AC%94)  ![同步](https://img.shields.io/github/actions/workflow/status/Moirania/Anthropic-Serif-CJK-Variable/sync-release-assets.yml?style=flat-square&label=%E5%90%8C%E6%AD%A5&branch=main)
 
 话题标签：cjkfont · opentype · typography · variable-font · webfont · chinese-fonts · cjk · serif · fonttools · font-build · sil-ofl · font-specimen · unicode · release-sync · github-actions · sha256
 
@@ -56,16 +56,16 @@
 
 ## 卷四 · 去哪里领它们回家
 
-字体二进制不进仓库。一则单个就有 30 至 70 MB，二则它们含着专有西文轮廓，不宜摊在代码树里。请到本仓库的 [Releases](https://github.com/Moirania/claude-serif/releases) 领：
+字体二进制不进仓库。一则单个就有 30 至 70 MB，二则它们含着专有西文轮廓，不宜摊在代码树里。请到本仓库的 [Releases](https://github.com/Moirania/Anthropic-Serif-CJK-Variable/releases) 领：
 
 - `ClaudeSerif-VF.ttf` 与 `ClaudeSerif-VF.woff2`，是 full 姐姐
 - `ClaudeSerifCJK-VF.ttf` 与 `ClaudeSerifCJK-VF.woff2`，是 cjk-only 妹妹
 - `claude-serif-web.zip`，四块 `unicode-range` 分片与 `fonts.css`，给网页用
 - `SHA256SUMS.txt`，本 fork 额外附的一张小纸条，方便核对
 
-**这里要轻轻说一句本仓库的来历。** 它是 [kelsuita/claude-serif](https://github.com/kelsuita/claude-serif) 的分叉，main 与上游同在 `844b3ae`。GitHub 的分叉会带走代码，却不会带走上游 Release 的附件，所以初来时这里是空空的一页。后来添了 [sync-release-assets.yml](https://github.com/Moirania/claude-serif/blob/main/.github/workflows/sync-release-assets.yml)，由 GitHub 自家的 runner 去把 v1.0 的五个公开附件取回来，逐个核对大小，再挂到本仓库的 `v1.0` 上。五个文件与上游的 `sha256` digest 逐项一致，体积也分毫不差；多出来的只有那张校验小纸条与这一卷说明书。想重发一次，手动点一下工作流就好，不必惊动本地。
+**这里要轻轻说一句本仓库的来历。** 它是 [kelsuita/claude-serif](https://github.com/kelsuita/claude-serif) 的分叉，main 与上游同在 `844b3ae`。GitHub 的分叉会带走代码，却不会带走上游 Release 的附件，所以初来时这里是空空的一页。后来添了 [sync-release-assets.yml](https://github.com/Moirania/Anthropic-Serif-CJK-Variable/blob/main/.github/workflows/sync-release-assets.yml)，由 GitHub 自家的 runner 去把 v1.0 的五个公开附件取回来，逐个核对大小，再挂到本仓库的 `v1.0` 上。五个文件与上游的 `sha256` digest 逐项一致，体积也分毫不差；多出来的只有那张校验小纸条与这一卷说明书。想重发一次，手动点一下工作流就好，不必惊动本地。
 
-直链：[v1.0 发布页](https://github.com/Moirania/claude-serif/releases/tag/v1.0) · [校验纸条](https://github.com/Moirania/claude-serif/releases/download/v1.0/SHA256SUMS.txt)
+直链：[v1.0 发布页](https://github.com/Moirania/Anthropic-Serif-CJK-Variable/releases/tag/v1.0) · [校验纸条](https://github.com/Moirania/Anthropic-Serif-CJK-Variable/releases/download/v1.0/SHA256SUMS.txt)
 
 ## 卷五 · 请它们坐到纸上
 
@@ -106,7 +106,7 @@ h1 { font-variation-settings: "opsz" 48; }
 | `locl` | 日文与韩文语言下取当地汉字造型，9,273 个共享字形 |
 | `hist` / `ruby` | 源特性闭包带进来的少量替代，随 `vert` 一并注入 |
 
-脚本注册为 `DFLT latn hani(ZHS/JAN/KOR) kana(JAN/KOR) hang(JAN/KOR)`。竖排可用，`vhea` / `vmtx` 也在。IVS 以 `cmap` format 14 重建过：葛加 `U+FE00` 指向 `uniF92C`，顿号加 `U+FE01` 取竖排形态。细处、验法与还缺着的口子，都写在 [docs/OPEN-TYPE.md](https://github.com/Moirania/claude-serif/blob/main/docs/OPEN-TYPE.md) 里。
+脚本注册为 `DFLT latn hani(ZHS/JAN/KOR) kana(JAN/KOR) hang(JAN/KOR)`。竖排可用，`vhea` / `vmtx` 也在。IVS 以 `cmap` format 14 重建过：葛加 `U+FE00` 指向 `uniF92C`，顿号加 `U+FE01` 取竖排形态。细处、验法与还缺着的口子，都写在 [docs/OPEN-TYPE.md](https://github.com/Moirania/Anthropic-Serif-CJK-Variable/blob/main/docs/OPEN-TYPE.md) 里。
 
 ## 卷七 · 书包里装了什么
 
@@ -132,7 +132,7 @@ h1 { font-variation-settings: "opsz" 48; }
 4. `cjk-only` 没有 VS2（`U+FE01`）竖排 IVS 序列，竖排标点仍可由 `vert` 得到。
 5. 中日韩之外的字符，例如希腊、西里尔、更多拉丁扩展，不在这一版里，会回退到系统字体。
 
-再往后的打算，写在 [docs/NEXT-ROUND.md](https://github.com/Moirania/claude-serif/blob/main/docs/NEXT-ROUND.md)。
+再往后的打算，写在 [docs/NEXT-ROUND.md](https://github.com/Moirania/Anthropic-Serif-CJK-Variable/blob/main/docs/NEXT-ROUND.md)。
 
 ## 卷九 · 想自己再做一份
 
@@ -167,7 +167,7 @@ python scripts/build_web_subsets.py --font fonts/full/ClaudeSerif-VF.ttf --outdi
 
 字体是复合作品，授权得按字形来源分开看，不能一锅端。
 
-汉字、CJK 标点、注音、扩展区、假名、韩文与 `U+2A00B`，依 **SIL Open Font License 1.1**，见 [OFL.txt](https://github.com/Moirania/claude-serif/blob/main/OFL.txt)：© 2017–2022 Adobe（Noto Serif CJK），© 2011 GlyphWiki Project（花園明朝 B）。
+汉字、CJK 标点、注音、扩展区、假名、韩文与 `U+2A00B`，依 **SIL Open Font License 1.1**，见 [OFL.txt](https://github.com/Moirania/Anthropic-Serif-CJK-Variable/blob/main/OFL.txt)：© 2017–2022 Adobe（Noto Serif CJK），© 2011 GlyphWiki Project（花園明朝 B）。
 
 拉丁字形是 **Anthropic Serif Web Text**，专有字体，© Anthropic, PBC。本仓库不再授权这些轮廓，它们仍受 Anthropic 的条款约束；含专有西文轮廓的发布包，公开再分发与商用前请自行核实权利来源。保留字名 "Noto" 与 "Source Han" 没有用在输出字体的家族名、子族名或 PostScript 名里。
 
