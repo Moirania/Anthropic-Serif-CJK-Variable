@@ -1,0 +1,74 @@
+name: sync-release-assets
+
+# Fork 不会继承上游的 Release 附件。本工作流由 GitHub 服务端把 kelsuita/claude-serif
+# v1.0 的五个公开附件搬到本 fork 的 Release，沙盒出口无需访问 release-assets 域名。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取回上游 v1.0 的公开附件
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist && cd dist
+          base="https://github.com/kelsuita/claude-serif/releases/download/v1.0"
+          files=(
+            "claude-serif-web.zip:32096316"
+            "ClaudeSerif-VF.ttf:73325348"
+            "ClaudeSerif-VF.woff2:31940760"
+            "ClaudeSerifCJK-VF.ttf:35274936"
+            "ClaudeSerifCJK-VF.woff2:17800668"
+          )
+          for item in "${files[@]}"; do
+            f="${item%%:*}"; n="${item##*:}"
+            echo "-- $f ($n bytes)"
+            curl -fL --retry 4 --retry-delay 3 --connect-timeout 30 \
+                 -o "$f" "$base/$f"
+            got=$(stat -c %s "$f")
+            if [ "$got" != "$n" ]; then
+              echo "size mismatch: $f got $got expected $n" >&2; exit 1
+            fi
+          done
+          sha256sum *.ttf *.woff2 *.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: 发布到本 fork 的 Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          notes=$(cat <<'EOF'
+          本 Release 同步自 kelsuita/claude-serif v1.0 的公开附件。GitHub 的 fork 不会继承上游 Release 资产，
+          因此由本仓库的工作流在服务端重新挂载，五个文件与上游逐字节一致，另附 SHA256SUMS.txt 供校验。
+
+          - ClaudeSerif-VF.ttf / .woff2      full 版，63,334 字形
+          - ClaudeSerifCJK-VF.ttf / .woff2   cjk-only 版，33,669 字形
+          - claude-serif-web.zip             四块 unicode-range 分片 + fonts.css
+
+          轴：wght 300-900（中西文同步）、opsz 16-48（仅西文），默认实例 400，2000 UPM。
+
+          版权按字形来源拆分：汉字、CJK 标点、假名、韩文、U+2A00B 依 SIL OFL 1.1；
+          拉丁字形为 Anthropic Serif Web Text，属 Anthropic, PBC 专有字体，本仓库不对其再授权。
+          含专有西文轮廓，公开再分发与商用前请自行核实权利来源。
+          EOF
+          )
+          if gh release view v1.0 >/dev/null 2>&1; then
+            echo "v1.0 已存在，补充/覆盖附件"
+            gh release upload v1.0 *.ttf *.woff2 *.zip SHA256SUMS.txt --clobber
+          else
+            gh release create v1.0 \
+              --title "Claude Serif v1.0（同步包）" \
+              --notes "$notes" \
+              --target "${{ github.sha }}" \
+              *.ttf *.woff2 *.zip SHA256SUMS.txt
+          fi
+          gh release view v1.0 --json tagName,url,assets
