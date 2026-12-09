@@ -67,6 +67,18 @@
 
 直链：[v1.0 发布页](https://github.com/Moirania/Anthropic-Serif-CJK-Variable/releases/tag/v1.0) · [校验纸条](https://github.com/Moirania/Anthropic-Serif-CJK-Variable/releases/download/v1.0/SHA256SUMS.txt)
 
+## 卷四 · 附：先看一眼这张纸
+
+领它们回家之前，可以隔着屏幕先看一眼。校样照着 Extension 那卷 REV.3 的规矩排：米白纸、墨黑字、朱红只画基线与刻度，1px 硬线，四角方形裁切标记，左对齐，留白大得能喘气。没有圆角玻璃，没有渐变大按钮，没有三栏功能介绍，连一个花哨符号都不肯放。
+
+![Anthropic Serif CJK Variable 字体校样 REV.1](assets/specimens/variable-specimen-REV1-mobile.jpg)
+
+A 与「文」仍压在同一条朱红基线上。往下依次是两根轴与七刻度轴尺、wght 300 至 900 七行字重阶梯、opsz 16 与 48 的西文对照、两枚不为光学尺寸所动的「永」、300 / 400 / 900 三档稀疏母版、千字文开篇四十字、400px 字腔与收笔引线、反白区，末了是本仓 v1.0 的六件附件。06 那块字表一根网格线都没有，是逐像素数出来的，不是看出来的。
+
+要看原尺寸，还有 [完整 PNG](assets/specimens/variable-specimen-REV1.png)、[上半分图](assets/specimens/variable-specimen-REV1-part1.png)、[下半分图](assets/specimens/variable-specimen-REV1-part2.png) 与 [深底 10 / 12px 放大单图](assets/specimens/variable-specimen-REV1-dark-small.png)。规矩、色值与字形来源写在 [SPECIMEN-NOTES.md](assets/specimens/SPECIMEN-NOTES.md)，生成脚本 `make_specimen.py` 也一并摊开；复现时要自备可变西文源与 Noto Serif CJK TTC，脚本里的路径是出图那日的本机路径，改一改便能跑。
+
+两处照旧说在前头：成品 900 由稀疏母版外推，西文源轴上限本是 800；中文中间档由 gvar 插值，校样里以同源静态字重排印。它们是源字重，不是 VF 实例化，图里也注着。
+
 ## 卷五 · 请它们坐到纸上
 
 把 WOFF2 放进静态目录，这样写便好：
