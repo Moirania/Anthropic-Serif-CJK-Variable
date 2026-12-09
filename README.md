@@ -24,7 +24,7 @@
 ## 下载
 
 字体二进制不进仓库（单个 30–60 MB，且含专有西文轮廓），在
-[Releases](https://github.com/kelsuita/claude-serif/releases) 里下载：
+[Releases](https://github.com/Moirania/claude-serif/releases) 里下载：
 
 - `ClaudeSerif-VF.ttf` / `.woff2` — full 版
 - `ClaudeSerifCJK-VF.ttf` / `.woff2` — cjk-only 版
